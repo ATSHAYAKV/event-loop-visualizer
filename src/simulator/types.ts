@@ -1,50 +1,46 @@
-// ============================================
-// Simulation Step Types
-// ============================================
-
 export type StepType = 
-  | 'CALL_STACK_PUSH'      // Function pushed to call stack
-  | 'CALL_STACK_POP'       // Function popped from call stack
-  | 'CONSOLE_LOG'          // console.log() execution
-  | 'WEB_API_REGISTER'     // Register timer/fetch/etc
-  | 'WEB_API_COMPLETE'     // Web API finished, callback ready
-  | 'CALLBACK_QUEUE_PUSH'  // Callback added to callback queue
-  | 'MICROTASK_QUEUE_PUSH' // Microtask added to microtask queue
-  | 'QUEUE_DEQUEUE'        // Item removed from queue
-  | 'MICROTASK_DEQUEUE'    // Microtask removed from queue
-  | 'EVENT_LOOP_TICK'      // Event loop cycle marker
-  | 'AWAIT_SUSPEND'        // async function suspended at await
-  | 'AWAIT_RESUME'         // async function resumed after await
-  | 'EXECUTION_START'      // Script execution begins
-  | 'EXECUTION_END';       // Script execution completes
+  | 'CALL_STACK_PUSH'
+  | 'CALL_STACK_POP'
+  | 'CONSOLE_LOG'
+  | 'WEB_API_REGISTER'
+  | 'WEB_API_COMPLETE'
+  | 'CALLBACK_QUEUE_PUSH'
+  | 'CALLBACK_QUEUE_POP'
+  | 'MICROTASK_QUEUE_PUSH'
+  | 'MICROTASK_QUEUE_POP'
+  | 'EVENT_LOOP_TICK'
+  | 'AWAIT_SUSPEND'
+  | 'AWAIT_RESUME'
+  | 'ASYNC_FUNCTION_START'
+  | 'ASYNC_FUNCTION_END'
+  | 'PROMISE_CREATE'
+  | 'PROMISE_RESOLVE'
+  | 'PROMISE_THEN_REGISTER'
+  | 'EXECUTION_START'
+  | 'EXECUTION_END';
 
 export interface SimulationStep {
   id: string;
   type: StepType;
   payload: {
-    name?: string;          // Function/variable name
-    value?: string;         // Console output value
+    name?: string;
+    value?: string;
     queue?: 'callback' | 'microtask';
-    callbackId?: string;    // For tracking specific callbacks
-    delay?: number;         // setTimeout delay
-    frameId?: string;       // Unique frame identifier
+    callbackId?: string;
+    delay?: number;
+    frameId?: string;
+    promiseId?: string;
+    functionName?: string;
   };
-  timestamp: number;       // Logical timestamp (not real time)
-  description: string;     // Human-readable description
+  timestamp: number;
+  description: string;
 }
 
-export interface SimulationState {
+export interface SimulationContext {
   steps: SimulationStep[];
-  currentStepIndex: number;
-  isRunning: boolean;
-  totalSteps: number;
+  callStack: string[];
+  webApis: Array<{ name: string; id: string; remaining: number }>;
+  callbackQueue: string[];
+  microtaskQueue: string[];
+  consoleOutput: Array<{ type: string; message: string }>;
 }
-
-// AST Node types we care about
-export type AsyncOperationType = 
-  | 'setTimeout'
-  | 'Promise.then'
-  | 'Promise.catch'
-  | 'Promise.resolve'
-  | 'await'
-  | 'console.log';
